@@ -48,8 +48,8 @@ button:hover{background:#d4956a}
   <a href="/warranty/">Warranty &amp; Care</a>
 </nav>
 <div class="wrap">
-  <h1>Request a Free Estimate</h1>
-  <p>Send us a few details and a photo of your space. We&rsquo;ll follow up with a sample plan and pricing &mdash; no showroom visit required.</p>
+  <h1 id="formTitle">Request a Free Estimate</h1>
+  <p id="formIntro">Send us a few details and a photo of your space. We&rsquo;ll follow up with a sample plan and pricing &mdash; no showroom visit required.</p>
 
   <div class="saved-picks" id="savedPicks">
     <h3>Styles you&rsquo;ve liked on our site:</h3>
@@ -85,14 +85,45 @@ button:hover{background:#d4956a}
     <div id="photoAttachments"></div>
 
     <input type="hidden" name="liked_styles" id="likedStylesField">
+    <input type="hidden" name="request_type" id="requestType" value="Shower curb question" disabled>
     <input type="hidden" name="hardware_preferences" id="hardwarePrefsField">
     <button type="submit">Send My Estimate Request</button>
   </form>
 
-  <p class="alt">Prefer to talk it through? <a href="tel:+17047501245">Call or text 704-750-1245</a></p>
+  <p class="alt">Prefer to talk it through? <a href="tel:+17047501245" id="formPhoneLink">Call or text 704-750-1245</a></p>
 </div>
 
 <script>
+const isQuestion = new URLSearchParams(location.search).get('mode') === 'question';
+if (isQuestion) {
+  document.title = 'Ask a Shower Curb Question | Lincoln Shower Door of Charlotte';
+  document.getElementById('formTitle').textContent = 'Ask a Shower Curb Question';
+  document.getElementById('formIntro').textContent = 'Tell us what you’re seeing. If you send a photo, show the level across your curb with the bubble visible.';
+  document.getElementById('phone').required = false;
+  document.querySelector('label[for="phone"]').textContent = 'Phone (optional)';
+  document.getElementById('email').required = true;
+  document.getElementById('address').hidden = true;
+  document.getElementById('address').disabled = true;
+  document.querySelector('label[for="address"]').hidden = true;
+  document.querySelector('label[for="project"]').textContent = 'Your question (optional with a photo)';
+  document.getElementById('project').placeholder = 'What would you like us to take a look at?';
+  document.querySelector('label[for="photo"]').textContent = 'Photo of your shower curb (optional with a question)';
+  document.getElementById('requestType').disabled = false;
+  document.querySelector('button[type="submit"]').textContent = 'Send My Photo or Question';
+  document.getElementById('formPhoneLink').textContent = 'Call 704-750-1245';
+  document.querySelector('form').addEventListener('submit', event => {
+    const question = document.getElementById('project');
+    const hasPhoto = Array.from(event.currentTarget.querySelectorAll('input[type="file"]'))
+      .some(input => input.files.length > 0);
+    if (!question.value.trim() && !hasPhoto) {
+      event.preventDefault();
+      question.setCustomValidity('Enter a question or attach a photo.');
+      question.reportValidity();
+      question.setCustomValidity('');
+    }
+  });
+}
+
 // Preserve selections across picker visits while sending each photo under a distinct field name.
 (function () {
   const picker = document.getElementById('photo');
@@ -150,6 +181,7 @@ function getHardwarePrefs() {
   catch(e) { return {}; }
 }
 document.addEventListener('DOMContentLoaded', () => {
+  if (isQuestion) return;
   const saved = getSaved();
   if (saved.length > 0) {
     const list = document.getElementById('savedPicksList');
